@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Text Invoicer & Voice Recovery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(56, 239, 125, 0.4);
+        }
+
+        .invoice-preview {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .invoice-preview.show {
+            display: block;
+        }
+
+        .invoice-preview h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .invoice-text {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            border: 1px solid #e0e0e0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #333;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .audio-player {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .audio-player.show {
+            display: block;
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            button {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 Smart Text Invoicer</h1>
+        <p class="subtitle">Quick WhatsApp Invoice & Voice Reminder Generator</p>
+
+        <form id="invoiceForm">
+            <div class="form-group">
+                <label for="sellerName">Your Name / Business Name *</label>
+                <input type="text" id="sellerName" placeholder="e.g., Ali's Digital Services" required>
+            </div>
+
+            <div class="form-group">
+                <label for="customerName">Customer Name *</label>
+                <input type="text" id="customerName" placeholder="e.g., Muhammad Ahmed" required>
+            </div>
+
+            <div class="form-group">
+                <label for="amount">Amount (PKR/INR/USD) *</label>
+                <input type="text" id="amount" placeholder="e.g., 2500 PKR" required>
+            </div>
+
+            <div class="form-group">
+                <label for="serviceDescription">Service/Product Description</label>
+                <textarea id="serviceDescription" placeholder="e.g., Logo Design, Website Development, Stationery Items"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="dueDate">Due Date (Optional)</label>
+                <input type="date" id="dueDate">
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn-primary" onclick="generateInvoice()">
+                    📝 Generate Invoice
+                </button>
+                <button type="button" class="btn-success" onclick="copyToWhatsApp()">
+                    📋 Copy for WhatsApp
+                </button>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn-secondary" onclick="generateVoiceNote()">
+                    🎤 Generate Voice Reminder
+                </button>
+            </div>
+        </form>
+
+        <div class="invoice-preview" id="invoicePreview">
+            <h3>📄 Invoice Preview:</h3>
+            <div class="invoice-text" id="invoiceText"></div>
+        </div>
+
+        <div class="audio-player" id="audioPlayer">
+            <div class="audio-controls">
+                <button class="play-btn" id="playBtn" onclick="togglePlayback()">▶</button>
+                <div class="status-text" id="statusText">Voice note ready to play</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let synthesizedSpeech = null;
+        let isPlaying = false;
+        let currentUtterance = null;
+
+        function generateInvoice() {
+            const sellerName = document.getElementById('sellerName').value.trim();
+            const customerName = document.getElementById('customerName').value.trim();
+            const amount = document.getElementById('amount').value.trim();
+            const serviceDescription = document.getElementById('serviceDescription').value.trim();
+            const dueDate = document.getElementById('dueDate').value;
+
+            if (!sellerName || !customerName || !amount) {
+                showToast('Please fill in all required fields!');
+                return;
+            }
+
+            const today = new Date();
+            const invoiceDate = today.toLocaleDateString('en-PK', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            const dueDateDisplay = dueDate 
+                ? new Date(dueDate).toLocaleDateString('en-PK', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                })
+                : 'Upon receipt';
+
+            const invoiceText = `🧾 *INVOICE*
+
+*From:* ${sellerName}
+*To:* ${customerName}
+*Date:* ${invoiceDate}
+*Amount:* ${amount}
+
+*Description:* ${serviceDescription || 'Services rendered'}
+
+*Due Date:* ${dueDateDisplay}
+
+Thank you for your business! 🙏
+
+Please pay via:
+- JazzCash/EasyPaisa
+- Bank Transfer
+- Cash
+
+For queries, contact us anytime.`;
+
+            document.getElementById('invoiceText').textContent = invoiceText;
+            document.getElementById('invoicePreview').classList.add('show');
+            
+            // Store for voice generation
+            window.currentInvoiceText = invoiceText;
+            
+            showToast('Invoice generated successfully!');
+        }
+
+        function copyToWhatsApp() {
+            const invoiceText = document.getElementById('invoiceText').textContent;
+            
+            if (!invoiceText) {
+                showToast('Please generate an invoice first!');
+                return;
+            }
+
+            navigator.clipboard.writeText(invoiceText).then(() => {
+                showToast('Invoice copied to clipboard! Ready to paste in WhatsApp.');
+                
+                // Optional: Open WhatsApp Web
+                setTimeout(() => {
+                    window.open('https://web.whatsapp.com', '_blank');
+                }, 1500);
+            }).catch(err => {
+                showToast('Failed to copy. Please try manually.');
+            });
+        }
+
+        function generateVoiceNote() {
+            const sellerName = document.getElementById('sellerName').value.trim();
+            const customerName = document.getElementById('customerName').value.trim();
+            const amount = document.getElementById('amount').value.trim();
+
+            if (!sellerName || !customerName || !amount) {
+                showToast('Please fill in required fields first!');
+                return;
+            }
+
+            // Create voice message text (optimized for speech synthesis)
+            const voiceText = `Hello ${customerName}, this is a payment reminder from ${sellerName}. 
+            Your invoice amount is ${amount}. 
+            Please make the payment at your earliest convenience. 
+            Thank you for your business.`;
+
+            // Show audio player
+            document.getElementById('audioPlayer').classList.add('show');
+            document.getElementById('statusText').textContent = 'Voice note generated - Click play to listen';
+
+            // Use Web Speech API for text-to-speech
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+
+                const utterance = new SpeechSynthesisUtterance(voiceText);
+                
+                // Try to get a good voice (prefer English with South Asian accent if available)
+                const voices = window.speechSynthesis.getVoices();
+                
+                // Try to find a suitable voice
+                const preferredVoice = voices.find(voice => 
+                    voice.name.includes('Google') || 
+                    voice.name.includes('Female') ||
+                    voice.lang.startsWith('en')
+                );
+
+                if (preferredVoice) {
+                    utterance.voice = preferredVoice;
+                }
+
+                // Adjust speech parameters for clarity
+                utterance.rate = 0.9; // Slightly slower for clarity
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+
+                utterance.onstart = () => {
+                    isPlaying = true;
+                    document.getElementById('playBtn').textContent = '⏸';
+                    document.getElementById('statusText').textContent = 'Playing voice note...';
+                };
+
+                utterance.onend = () => {
+                    isPlaying = false;
+                    document.getElementById('playBtn').textContent = '▶';
+                    document.getElementById('statusText').textContent = 'Voice note completed';
+                };
+
+                utterance.onerror = (event) => {
+                    isPlaying = false;
+                    document.getElementById('playBtn').textContent = '▶';
+                    document.getElementById('statusText').textContent = 'Error playing voice note';
+                    console.error('Speech synthesis error:', event);
+                };
+
+                currentUtterance = utterance;
+                window.speechSynthesis.speak(utterance);
+                
+                showToast('Voice note generated! Click play to listen.');
+            } else {
+                showToast('Voice synthesis not supported in your browser.');
+                document.getElementById('statusText').textContent = 'Voice synthesis not available in your browser';
+            }
+        }
+
+        function togglePlayback() {
+            if (!currentUtterance) {
+                generateVoiceNote();
+                return;
+            }
+
+            if (isPlaying) {
+                window.speechSynthesis.pause();
+                isPlaying = false;
+                document.getElementById('playBtn').textContent = '▶';
+                document.getElementById('statusText').textContent = 'Paused';
+            } else {
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                    isPlaying = true;
+                    document.getElementById('playBtn').textContent = '⏸';
+                    document.getElementById('statusText').textContent = 'Playing voice note...';
+                } else {
+                    // Restart playback
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(currentUtterance);
+                }
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Load voices when page loads
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                // Voices loaded
+            };
+        }
+
+        // Allow form submission with Enter key
+        document.getElementById('invoiceForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            generateInvoice();
+        });
+    </script>
+</body>
+</html>
