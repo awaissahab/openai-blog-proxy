@@ -1,0 +1,58 @@
+```
+# Flutter/Dart specific
+.dart_tool/
+.build/
+packages/
+*.iws
+*.swp
+*.swo
+*.log
+*.tmp
+
+# Dependencies
+.pub/
+vendor/
+
+# Environment
+.env
+.env.local
+.env.*
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Coverage
+coverage/
+lcov.info
+
+# Build artifacts
+build/
+**/build/
+*.apk
+*.aab
+*.ipa
+*.app
+*.exe
+*.dll
+*.so
+*.dylib
+
+# IDE
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Web
+web/build/
+web/dist/
+
+# Temporary folders
+temp/
+tmp/
+```
